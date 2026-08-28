@@ -1,0 +1,62 @@
+# Role-Specific Skill Velocity & Career Gap Sensitivity Matrix
+# Configures the mathematical time-decay half-life, skill complexity multipliers, and gap suppression policies.
+
+roles:
+  fast_paced_tech:
+    domain_name: "Fast-Paced Modern Tech / Cloud / AI"
+    decay_half_life_months: 24.0
+    recency_decay_alpha: 0.05
+    acceleration_multiplier: 1.35
+    complexity_weights:
+      foundational: 1.0
+      intermediate: 1.8
+      advanced: 2.8
+      expert_architect: 4.0
+    gap_penalty_suppression:
+      Upskilling_Education: 1.00       # 100% penalty suppression (0 penalty)
+      Caregiving_Family: 0.95          # 95% penalty suppression
+      OpenSource_Independent: 1.00     # 100% penalty suppression
+      Medical_Health: 0.95             # 95% penalty suppression
+      Military_Civic: 1.00             # 100% penalty suppression
+      Career_Transition: 0.85          # 85% penalty suppression
+      Unspecified: 0.30
+
+  stable_engineering:
+    domain_name: "Foundational & Systems Engineering / Embedded / Infrastructure"
+    decay_half_life_months: 60.0
+    recency_decay_alpha: 0.015
+    acceleration_multiplier: 1.10
+    complexity_weights:
+      foundational: 1.0
+      intermediate: 1.5
+      advanced: 2.2
+      expert_architect: 3.2
+    gap_penalty_suppression:
+      Upskilling_Education: 1.00
+      Caregiving_Family: 0.95
+      OpenSource_Independent: 1.00
+      Medical_Health: 0.95
+      Military_Civic: 1.00
+      Career_Transition: 0.90
+      Unspecified: 0.40
+
+  general_management:
+    domain_name: "Leadership, Project Management & Operations"
+    decay_half_life_months: 48.0
+    recency_decay_alpha: 0.02
+    acceleration_multiplier: 1.15
+    complexity_weights:
+      foundational: 1.0
+      intermediate: 1.4
+      advanced: 2.0
+      expert_architect: 3.0
+    gap_penalty_suppression:
+      Upskilling_Education: 1.00
+      Caregiving_Family: 0.95
+      OpenSource_Independent: 0.90
+      Medical_Health: 0.95
+      Military_Civic: 1.00
+      Career_Transition: 0.90
+      Unspecified: 0.35
+
+default_role_profile: "fast_paced_tech"

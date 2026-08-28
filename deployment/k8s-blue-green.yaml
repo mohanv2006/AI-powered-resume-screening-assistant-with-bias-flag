@@ -1,0 +1,134 @@
+# Kubernetes Zero-Downtime Blue/Green Rollout & Canary Safety Circuitry
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-screener-service
+  labels:
+    app: ai-screener
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 8000
+      name: http
+  selector:
+    app: ai-screener
+    track: green # Active production route
+
+---
+# Blue Track (Stable Production Deployment)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-screener-blue
+  labels:
+    app: ai-screener
+    track: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-screener
+      track: blue
+  template:
+    metadata:
+      labels:
+        app: ai-screener
+        track: blue
+    spec:
+      containers:
+        - name: screener
+          image: antigravity/ai-screener:v2.4.0
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+
+---
+# Green Track (Canary / New Release Deployment)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-screener-green
+  labels:
+    app: ai-screener
+    track: green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-screener
+      track: green
+  template:
+    metadata:
+      labels:
+        app: ai-screener
+        track: green
+    spec:
+      containers:
+        - name: screener
+          image: antigravity/ai-screener:v2.5.0-enterprise
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ENVIRONMENT
+              value: "production"
+            - name: DEFAULT_DEBIASING_METHOD
+              value: "hybrid"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+
+---
+# Horizontal Pod Autoscaler
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ai-screener-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ai-screener-green
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  ai-screener-api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: antigravity-ai-screener
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+      - DEFAULT_DEBIASING_METHOD=hybrid
+      - ENABLE_FRICTION_GATES=true
+    volumes:
+      - ../config:/app/config:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

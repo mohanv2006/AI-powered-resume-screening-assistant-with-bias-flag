@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise AI Resume Screening & Bias Mitigation Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Navigation Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">Antigravity AI Screener</h1>
+          <p class="text-xs text-indigo-400 font-mono">Enterprise v2.5.0 • Bias-Mitigated & Hardened</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+          5 Modules Active
+        </span>
+        <a href="/docs" target="_blank" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-code"></i>
+          <span>Swagger API</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Ingestion, Role Configuration & Voice Assistant (4 cols) -->
+    <div class="lg:col-span-4 space-y-6">
+
+      <!-- Module 5: Conversational Voice Query Card -->
+      <div class="bg-slate-900/60 border border-indigo-500/30 rounded-2xl p-5 shadow-xl shadow-indigo-950/20 backdrop-blur relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-microphone-lines text-indigo-400"></i>
+            <h2 class="text-sm font-semibold text-white">Voice Assistant Interface</h2>
+          </div>
+          <span class="text-[10px] font-mono uppercase bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-md">Module 5</span>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex space-x-2">
+            <select id="voiceLang" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="en">English (EN)</option>
+              <option value="es">Español (ES)</option>
+              <option value="fr">Français (FR)</option>
+              <option value="de">Deutsch (DE)</option>
+              <option value="ta">தமிழ் (TA)</option>
+            </select>
+            <select id="voiceVerbosity" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500 flex-1">
+              <option value="summary">Summary</option>
+              <option value="detailed_metrics">Detailed Metrics (SHAP)</option>
+              <option value="fairness_audit">Fairness Audit</option>
+            </select>
+          </div>
+
+          <div class="relative">
+            <input type="text" id="voiceQueryInput" placeholder="e.g. Find Python + Kubernetes candidates..." 
+                   class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 pr-10">
+            <button id="voiceSubmitBtn" class="absolute right-1.5 top-1.5 p-1 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs transition">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+
+          <!-- Spoken Audio Player -->
+          <div id="voiceAudioContainer" class="hidden bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-xs text-indigo-400">
+              <span id="voiceStatusText"><i class="fa-solid fa-volume-high animate-pulse mr-1"></i> Spoken Rationale</span>
+              <span id="voiceLatencyTag" class="text-[10px] font-mono text-slate-400">120ms TTL</span>
+            </div>
+            <p id="spokenRationaleText" class="text-xs text-slate-300 italic border-l-2 border-indigo-500 pl-2"></p>
+            <audio id="audioPlayer" controls class="w-full h-8 mt-1"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resume Screening Upload & Settings Card -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-file-invoice text-purple-400"></i>
+            <h2 class="text-sm font-semibold text-white">Screen New Resume</h2>
+          </div>
+          <span class="text-[10px] font-mono uppercase bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-md">Baseline + Security</span>
+        </div>
+
+        <form id="screenForm" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Target Job Title</label>
+            <input type="text" id="jobTitleInput" value="Senior Backend & Distributed Systems Engineer" 
+                   class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Domain Profile (Sensitivity Matrix)</label>
+            <select id="roleDomainSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-purple-500">
+              <option value="fast_paced_tech">Fast-Paced Tech / Cloud / AI (24m half-life)</option>
+              <option value="stable_engineering">Foundational Systems Engineering (60m half-life)</option>
+              <option value="general_management">Leadership & Operations (48m half-life)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Required Skills (Comma Separated)</label>
+            <input type="text" id="reqSkillsInput" value="Python, Kubernetes, FastAPI, PostgreSQL, Docker" 
+                   class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Debiasing Method (Module 1)</label>
+            <select id="debiasStrategySelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-purple-500">
+              <option value="hybrid">Hybrid (DANN Minimax + INLP Nullspace)</option>
+              <option value="inlp">INLP (Iterative Nullspace Projection)</option>
+              <option value="dann">DANN (Gradient Reversal Adversary)</option>
+              <option value="none">None (Raw Frozen Embedding)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Resume File or Text Payload</label>
+            <div class="border-2 border-dashed border-slate-700 hover:border-purple-500/50 rounded-xl p-4 text-center cursor-pointer transition bg-slate-950/40 relative">
+              <input type="file" id="resumeFileInput" class="absolute inset-0 opacity-0 cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-up text-slate-500 text-xl mb-1"></i>
+              <p id="fileNameDisplay" class="text-xs text-slate-400">Click or drag PDF / TXT resume here</p>
+            </div>
+          </div>
+
+          <button type="submit" id="screenBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium text-xs shadow-lg shadow-purple-900/30 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Execute Debiased Screening & Audit</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Evaluation Scorecard, SHAP, Security, Recruiter DOR (8 cols) -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- Candidate Scorecard Hero Banner -->
+      <div id="scorecardHero" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2">
+              <span id="candidateBadge" class="text-xs font-mono font-bold bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">CAND_PREVIEW</span>
+              <span id="recommendationBadge" class="text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-lg">STRONG MATCH</span>
+            </div>
+            <h3 id="scorecardRoleTitle" class="text-lg font-bold text-white">Senior Backend & Distributed Systems Engineer</h3>
+            <p id="scorecardSummary" class="text-xs text-slate-400 max-w-xl line-clamp-2">Candidate profile analyzed with zero explicit PII leakage. Complete layout sanitization and debiasing applied.</p>
+          </div>
+
+          <div class="flex items-center space-x-4 bg-slate-950/70 p-4 rounded-xl border border-slate-800/80">
+            <div class="text-center">
+              <span class="block text-[10px] text-slate-400 uppercase font-mono">Match Score</span>
+              <span id="heroMatchScore" class="text-3xl font-black text-indigo-400">92.5</span>
+            </div>
+            <div class="h-8 w-px bg-slate-800"></div>
+            <div class="text-center">
+              <span class="block text-[10px] text-slate-400 uppercase font-mono">Skill Velocity</span>
+              <span id="heroVelocityScore" class="text-3xl font-black text-pink-400">88.4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Pillar Score Bar Breakdown -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-4 border-t border-slate-800/80 text-xs">
+          <div>
+            <span class="text-slate-400 block mb-1">Semantic Fit</span>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="barSemantic" class="bg-indigo-500 h-full rounded-full" style="width: 94%"></div>
+            </div>
+            <span id="textSemantic" class="text-[11px] font-mono text-slate-300 mt-1 block">94.0%</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-1">Core Requirements</span>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="barCore" class="bg-purple-500 h-full rounded-full" style="width: 100%"></div>
+            </div>
+            <span id="textCore" class="text-[11px] font-mono text-slate-300 mt-1 block">100% matched</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-1">Trajectory Index</span>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="barTrajectory" class="bg-pink-500 h-full rounded-full" style="width: 85%"></div>
+            </div>
+            <span id="textTrajectory" class="text-[11px] font-mono text-slate-300 mt-1 block">85.0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-1">Gap Suppression</span>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="barGap" class="bg-emerald-500 h-full rounded-full" style="width: 100%"></div>
+            </div>
+            <span id="textGap" class="text-[11px] font-mono text-emerald-400 mt-1 block">100% Suppressed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid for SHAP Attributions (Module 2/Explainability) & Security Scan (Module 3) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- SHAP Feature Importance Card -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-chart-column text-indigo-400"></i>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">SHAP Feature Attributions</h3>
+            </div>
+            <span class="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Additive Explanations</span>
+          </div>
+          <div id="shapBarsContainer" class="space-y-3 pt-2 text-xs">
+            <!-- Populated via JS -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-slate-300 text-[11px]">
+                <span>Semantic Skill Relevance</span>
+                <span class="text-emerald-400 font-mono">+17.6</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-slate-300 text-[11px]">
+                <span>Core Skill Coverage (4 of 4)</span>
+                <span class="text-emerald-400 font-mono">+14.2</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: 70%"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-slate-300 text-[11px]">
+                <span>Skill Acquisition Velocity</span>
+                <span class="text-emerald-400 font-mono">+5.8</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: 40%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security & Anti-Injection Guardrail (Module 3) -->
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-shield-virus text-emerald-400"></i>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wider">Security & Canvas Guardrail</h3>
+            </div>
+            <span id="securityThreatBadge" class="text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md">SAFE</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800/60">
+              <span class="text-slate-300">Zero-Width Unicode Scan</span>
+              <span id="zwStatus" class="text-emerald-400 font-mono"><i class="fa-solid fa-check mr-1"></i> Clean</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800/60">
+              <span class="text-slate-300">Micro-Text (&lt; 2pt) Detection</span>
+              <span id="microTextStatus" class="text-emerald-400 font-mono"><i class="fa-solid fa-check mr-1"></i> Clean</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800/60">
+              <span class="text-slate-300">Prompt Injection Scanner</span>
+              <span id="injectionStatus" class="text-emerald-400 font-mono"><i class="fa-solid fa-check mr-1"></i> 0% Threat</span>
+            </div>
+            <div class="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800/60">
+              <span class="text-slate-300">Adversarial Canary Nonce</span>
+              <span id="canaryStatus" class="text-indigo-400 font-mono text-[10px]">HMAC-SHA256 Intact</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recruiter DOR & Longitudinal Calibration (Module 4) -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-scale-balanced text-amber-400"></i>
+            <h3 class="text-xs font-bold text-white uppercase tracking-wider">Module 4: Recruiter Disparate Override Ratio (DOR) Monitor</h3>
+          </div>
+          <span class="text-[10px] font-mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md">Longitudinal Calibration</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-[10px] uppercase text-slate-400 bg-slate-950/80 border-b border-slate-800 font-mono">
+              <tr>
+                <th class="py-2.5 px-3">Recruiter ID</th>
+                <th class="py-2.5 px-3">Reviews</th>
+                <th class="py-2.5 px-3">DOR Ratio</th>
+                <th class="py-2.5 px-3">AIR (4/5ths)</th>
+                <th class="py-2.5 px-3">Risk Tier</th>
+                <th class="py-2.5 px-3">Friction Status</th>
+              </tr>
+            </thead>
+            <tbody id="recruiterTableBody" class="divide-y divide-slate-800/60 font-sans">
+              <!-- Populated via JS -->
+              <tr>
+                <td class="py-2.5 px-3 font-mono text-slate-200">recruiter_alpha</td>
+                <td class="py-2.5 px-3 text-slate-400">12</td>
+                <td class="py-2.5 px-3 text-emerald-400 font-mono font-bold">1.05</td>
+                <td class="py-2.5 px-3 text-slate-300 font-mono">0.95</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-400">NOMINAL</span></td>
+                <td class="py-2.5 px-3 text-slate-400 text-[11px]">Unrestricted</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-mono text-slate-200">recruiter_beta</td>
+                <td class="py-2.5 px-3 text-slate-400">12</td>
+                <td class="py-2.5 px-3 text-rose-400 font-mono font-bold">1.67</td>
+                <td class="py-2.5 px-3 text-rose-400 font-mono">0.68</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-400">CRITICAL_ALERT</span></td>
+                <td class="py-2.5 px-3 text-rose-300 text-[11px]">Friction Gate Enforced</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

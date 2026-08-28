@@ -1,0 +1,40 @@
+# Core Framework & Asynchronous API
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+python-multipart>=0.0.9
+aiofiles>=23.2.1
+requests>=2.31.0
+httpx>=0.27.0
+websockets>=12.0
+pyyaml>=6.0.1
+
+# Scientific, Graph & Machine Learning
+numpy>=1.26.0
+scipy>=1.12.0
+scikit-learn>=1.4.0
+networkx>=3.2.1
+torch>=2.2.0
+sentence-transformers>=2.5.0
+
+# Natural Language Processing & Redaction
+spacy>=3.7.0
+regex>=2023.12.25
+
+# Document Parsing & Multimodal Ingestion
+PyMuPDF>=1.23.26
+pdfplumber>=0.10.4
+
+# Fairness, Explainability & Auditing
+shap>=0.45.0
+fairlearn>=0.10.0
+
+# Voice, Audio & Speech Processing
+edge-tts>=6.1.10
+soundfile>=0.12.1
+
+# Testing, Code Quality & Benchmarks
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.1.0
